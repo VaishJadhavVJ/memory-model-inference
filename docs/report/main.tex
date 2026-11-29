@@ -33,8 +33,8 @@
 \section{Introduction and goal}
 
 % TODO(me)
-\TODOme{Write the introduction (about half a page). Hints from the proposal, as recorded in
-CLAUDE.md and notes.md (\texttt{docs/proposal.pdf} is not in the repo yet, so check them against it):
+\TODOme{Write the introduction (about half a page). Hints from the proposal
+(\texttt{docs/proposal.pdf}), as recorded in CLAUDE.md and notes.md:
 \begin{itemize}
   \item The two questions: (1) Is the M4 in Arm mode as weak as the Arm specification allows?
         (2) Does its hardware TSO mode match x86-TSO?
@@ -164,6 +164,13 @@ and causality without one global order of writes (RA, SRA).
 Neither chip showed any outcome that \texttt{aarch64.cat} forbids. On the S25, MP was seen in only one
 of the two runs (6 of 10M, then 0 of 10M); following the rules above, it counts as observed.
 
+LB was never seen on either chip: 0 of 50M runs on the M4 and 0 of 20M on the S25. We report this with
+a statistical bound instead of running a longer LB stress test, which Prof. Mansky said is reasonable.
+He pointed to a StackOverflow discussion of whether any Armv8 processor shows LB~\cite{so79930460}.
+Its answer points to the herdtools developers' hardware results~\cite{maranget-tests}, where only 2 of
+27 Armv8 machines showed LB (a Snapdragon 820 and an Amlogic S922X); Apple's M1 (0 of 734M runs) and M2
+(0 of 4.0G) did not.
+
 \begin{table}[h]
 \centering\small
 \input{tables/survivors.tex}
@@ -184,8 +191,6 @@ of the two runs (6 of 10M, then 0 of 10M); following the rules above, it counts 
         upper bound of about $3/N$ on the per-run rate (e.g.\ LB on the M4: $3/(50\text{M})$). This
         assumes independent runs, which litmus7's runs are not quite.
   \item Answer question (1) for the M4.
-  \item Update the S25 numbers after the three extra runs: rerun \texttt{scripts/combine\_obs.py},
-        \texttt{scripts/infer.py} and \texttt{scripts/report\_tables.py}, then fix the text.
 \end{itemize}}
 
 % =====================================================================================
@@ -300,9 +305,8 @@ atomic memory, and both keep a thread's accesses to one location in order.
 % =====================================================================================
 \section{What I set out to do and what I accomplished}
 
-% TODO(me)
-\TODOme{Check this table against \texttt{docs/proposal.pdf} (not in the repo yet). It is built from the
-plan in CLAUDE.md, the check-in and notes.md. Fill in the reasons marked TODO.}
+Table~\ref{tab:plan} lists the items from the proposal (\texttt{docs/proposal.pdf}), the plan in the
+project notes and the check-in, with what happened to each.
 
 \begin{table}[h]
 \centering\small
@@ -312,16 +316,17 @@ Item & Status & Notes \\
 \midrule
 Phase 1: validate inference on simulated data & Done & Five truths (SC, TSO, RA, SRA, Arm); SC and TSO recovered exactly \\
 Phase 2: Apple M4, Arm mode & Done & 13 tests, 20M to 50M runs each \\
-Phase 3: Apple M4, TSO mode (Ubuntu VM, TSOEnabler) & Not done & TODO(me): dropped or still planned? Reason \\
+Phase 3: Apple M4, TSO mode (Ubuntu VM, TSOEnabler) & Dropped & After the check-in, Prof. Mansky asked for the release/acquire extension and suggested the operational model. TSO mode needed a Linux VM plus a kernel module, so I prioritized his requests. Future work \\
 Proposal prediction: M4 keeps \pair{R}{W} & Supported & LB 0 of 50M (soft evidence) \\
-Stretch: Samsung S25 Ultra via Termux & Done & Two runs, 20M per test; TODO(me): three more runs \\
-Pixel 8 (a friend's phone) & Not done & Package ready, no results; TODO(me): dropped or still planned? Reason \\
+Stretch: Samsung S25 Ultra via Termux & Done & Two runs, 20M per test \\
+Extra S25 runs (to 50M per test) & Not done & 20M runs were enough to show the 2+2W and S difference from the M4 \\
+Pixel 8 (a friend's phone) & Dropped & Depended on a friend running the package remotely; the S25 already gives a non-Apple Arm core for comparison \\
 Stretch: LDAR/STLR tests & Done & Extended with LDAPR; 14 tests on both chips \\
 Release/acquire vs theoretical RA (Prof. Mansky) & Done & Section~\ref{sec:ra} \\
 Operational model (planned in OCaml) & Changed & Written in Python, like the rest of the pipeline; \OpMatch{}/\OpPairs{} match with herd7 \\
-Paper proof that SB, 2+2W, LB, IRIW each pin one flag & Changed & Checked mechanically for all 16 candidates; TODO(me): add proof or drop \\
+Paper proof that SB, 2+2W, LB, IRIW each pin one flag & Not done & Covered empirically by the prediction-table checks and the \OpMatch{}/\OpPairs{} operational/axiomatic agreement. Future work \\
 Comparison with Arm's Flat model & Changed & rmem not installable (OCaml constraint); five tests by hand in RMEM web \\
-LB stress test (check-in) & Not done & TODO(me): dropped or still planned? \\
+LB stress test (check-in) & Not done & LB never seen (0 of 50M on the M4, 0 of 20M on the S25); reported with a bound instead, as Prof. Mansky suggested~\cite{so79930460} \\
 \bottomrule
 \end{tabular}
 \caption{Planned items and their status.}
@@ -338,6 +343,7 @@ LB stress test (check-in) & Not done & TODO(me): dropped or still planned? \\
   \item Add dependency-aware flags to the candidates (e.g.\ \pair{R}{W} kept only when data-dependent),
         and candidates without a single global write order.
   \item Run rmem locally in a Linux VM to check all 13 tests and the release/acquire tests under Flat.
+  \item Write a paper proof that SB, 2+2W, LB and IRIW each pin down exactly one ordering flag.
   \item Add tests with barriers (DMB).
 \end{itemize}
 
@@ -359,7 +365,7 @@ Path & Contents \\
 \texttt{results/} & herd7 predictions, Phase 1 results, raw hardware logs, observation and inference CSVs,
   \texttt{opmodel\_check.csv} \\
 \texttt{android/} & Termux script and instructions for running the tests on a phone \\
-\texttt{docs/} & Check-in, operational model, Flat comparison, RMEM screenshots, this report \\
+\texttt{docs/} & Proposal, check-in, operational model, Flat comparison, RMEM screenshots, this report \\
 \texttt{notes.md} & Lab notebook: every command, result and problem, by date \\
 \bottomrule
 \end{tabular}

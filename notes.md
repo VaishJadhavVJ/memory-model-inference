@@ -741,3 +741,28 @@ reran those two.
 - docs/proposal.pdf is still not in the repo, so the intro hints and the plan table come from CLAUDE.md, the
   check-in and this notebook; the report says to check them against the proposal.
 - `.gitignore`: added `cs554_ss/` (raw RMEM screenshots; the ones used are in docs/figures/rmem/).
+
+## 2026-11-28 — Decisions on the remaining plan items (recorded in the report's plan table)
+
+- **Phase 3 (M4 TSO mode): Dropped.** After the check-in, Prof. Mansky asked for the release/acquire
+  extension and suggested the operational model. TSO mode needed a Linux VM plus a kernel module, so I
+  prioritized his requests. Future work.
+- **Pixel 8: Dropped.** It depended on a friend running the package remotely, and the S25 already gives a
+  non-Apple Arm core for comparison.
+- **LB stress test: Not done.** LB was never seen in 50M runs on the M4 and 20M on the S25. Prof. Mansky said
+  reporting this with a bound is reasonable and pointed to https://stackoverflow.com/questions/79930460.
+  Checked it via the StackExchange API (the page itself returns 403 to scripts): "Do any ARMv8 processors
+  exhibit load buffering?", asked 2026-04-23. Its one answer links to the herdtools AArch64 results page
+  https://cambium.inria.fr/~maranget/cats7/model-aarch64/tests.html ("A few specific tests"). In that page's
+  LB row, only 2 of 27 Armv8 machines show LB: Snapdragon820 (18M of 6.1G) and S922X-N2Plus (1.2M of 948M).
+  Apple M1: 0 of 734M; Apple M2: 0 of 4.0G (both show 2+2W: 127k of 734M and 115k of 4.0G). Columns matched
+  to machines by checking that each column's run total is the same in the 2+2W and LB rows.
+  Cited both in Section 5 and refs.bib.
+- **Extra S25 runs: Not done.** 20M runs per test were enough for the 2+2W/S difference from the M4. The
+  "Next" plan of three more runs (2026-11-23) is cancelled; removed the report TODO about rerunning scripts.
+- **Paper proof that SB, 2+2W, LB, IRIW pin the four flags: Not done.** Covered empirically by the
+  check_predictions.py pin checks and the 208/208 operational/axiomatic agreement. Future work.
+- **Kept as "Changed":** operational model in Python instead of OCaml; Flat via the RMEM web interface on
+  5 tests (rmem not installable).
+- **Proposal:** the report now references `docs/proposal.pdf` (intro hints, plan table, files table). The
+  PDF itself is not in the repo yet.
