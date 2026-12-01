@@ -1,15 +1,15 @@
 # Memory Model Inference
 
-CS 554 final project (Vaishnavi Jadhav). I infer the memory models of an Apple M4 (Arm mode) and a
-Samsung S25 Ultra by black-box litmus testing. herd7 predicts which weak outcomes each of 16 candidate
-models allows, litmus7 runs the same 13 tests on the hardware (20M to 50M runs per test), and every
-outcome a chip shows eliminates the candidates that forbid it. Neither chip showed anything Arm's model
-forbids. Neither ever showed LB, so both behave as if R->W order is preserved, which makes the M4
-stricter than the Arm specification; the S25 also never showed 2+2W or S, so it keeps its stores in
-order too. Release/acquire versions of the tests (STLR, LDAR, LDAPR) match Arm's model on both chips
-and support the C11 release/acquire compilation mapping. An operational "shared whiteboard" version of
-the candidates matches herd7 on 208 of 208 candidate and test pairs, and Arm's Flat model (RMEM web
-interface) matches herd7's aarch64.cat on all 5 tests I checked.
+CS 554 final project by Vaishnavi Jadhav. This project infers the memory models of an Apple M4 (Arm
+mode) and a Samsung S25 Ultra by black-box litmus testing. herd7 predicts which weak outcomes each of
+16 candidate models allows, litmus7 runs the same 13 tests on the hardware (20M to 50M runs per test),
+and every outcome a chip shows eliminates the candidates that forbid it. Neither chip showed anything
+Arm's model forbids. Neither ever showed LB, so both behave as if R->W order is preserved, which makes
+the M4 stricter than the Arm specification; the S25 also never showed 2+2W or S, so it keeps its stores
+in order as well. Release/acquire versions of the tests (STLR, LDAR, LDAPR) match Arm's model on both
+chips and support the C11 release/acquire compilation mapping. An operational "shared whiteboard"
+version of the candidates matches herd7 on 208 of 208 candidate and test pairs, and Arm's Flat model
+(RMEM web interface) matches herd7's aarch64.cat on all 5 tests checked.
 
 **Final report:** [docs/report/report.pdf](docs/report/report.pdf) (LaTeX source in `docs/report/`).
 

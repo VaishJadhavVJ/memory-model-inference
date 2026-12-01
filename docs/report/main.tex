@@ -31,24 +31,24 @@
 % =====================================================================================
 \section{Introduction and goal}
 
-My background is in software. This course looks at memory models mostly through x86, but the
-devices I use every day run Arm chips: an Apple M4 laptop and a Samsung S25 Ultra phone. Vendors
-advertise how fast these chips are, not the rules that decide in which order one core's loads and
-stores become visible to another core. I was partly inspired by REA (``Reverse Engineer
-Anything''). Unlike a program, a chip's ordering rules cannot be read from any code. They can only be
-inferred from how the chip behaves. The M4 is especially interesting because it has two memory
-models on one chip: Arm's weak model, and a hardware mode that follows TSO, like x86.
+The course material approaches memory models mainly through x86, while many current devices,
+including the Apple M4 laptop and the Samsung S25 Ultra phone studied here, use Arm processors.
+Vendors advertise the performance of these chips, not the rules that determine in which order one
+core's loads and stores become visible to another core. Unlike a program, a chip's ordering rules
+cannot be read from code. They can only be inferred from the chip's behaviour. The M4 is of particular
+interest because it implements two memory models: Arm's weak model, and a hardware mode that follows
+TSO, as x86 does. The project addresses two questions: (1) whether the M4 in Arm mode is as weak as the
+Arm specification allows, and (2) whether its TSO mode matches x86-TSO.
 
-I treat each chip as a black box. I run small litmus tests on it millions of times with litmus7 and
-record which weak outcomes appear. herd7 tells me which outcomes each of 16 candidate models allows,
-and every outcome the chip shows eliminates the candidates that forbid it. I planned to test the M4's
-TSO mode as well, but dropped it to make room for the extensions Prof. Mansky asked for after the
-check-in (Section~\ref{sec:plan}). These are my findings. The M4 in Arm mode is stricter than the
-Arm specification: it never showed LB, as my proposal predicted from Khayet and
-Morrison~\cite{khayet2026}. The S25 never showed LB either, and it also keeps its stores in order.
-The C11 release/acquire compilation mapping holds on both chips for my tests. My operational model
-matches herd7 on all \OpMatch{} of \OpPairs{} candidate and test pairs. Arm's Flat model matches
-\texttt{aarch64.cat} on all 5 tests I ran by hand.
+Each chip is treated as a black box. Small litmus tests are run on it millions of times with litmus7,
+and the weak outcomes that appear are recorded. herd7 determines which outcomes each of 16 candidate
+models allows, and every outcome a chip shows eliminates the candidates that forbid it. Question (2)
+was not addressed (Section~\ref{sec:plan}). The main findings are as follows. The M4 in Arm mode is
+stricter than the Arm specification: LB was never observed, as predicted in the proposal on the basis
+of Khayet and Morrison~\cite{khayet2026}. The S25 never showed LB either, and it also keeps its stores
+in order. The C11 release/acquire compilation mapping holds on both chips for this test suite. The
+operational model agrees with herd7 on all \OpMatch{} of \OpPairs{} candidate and test pairs, and Arm's
+Flat model agrees with \texttt{aarch64.cat} on all 5 tests checked.
 
 % =====================================================================================
 \section{Background}
@@ -58,7 +58,7 @@ A litmus test is a tiny concurrent program: two to four threads with a
 few loads and stores each, an initial state, and a final condition (\texttt{exists}) that names one
 \emph{weak outcome}. herd7~\cite{herdtools7,herdingcats} decides whether a memory model allows that
 outcome (A) or forbids it (F). litmus7~\cite{litmus2011} runs the same test millions of times on real
-hardware and counts how often the outcome appears. My tests are named after their shapes: SB (store
+hardware and counts how often the outcome appears. The tests are named after their shapes: SB (store
 buffering), MP (message passing), LB (load buffering), 2+2W, S, WRC and IRIW, plus coherence tests
 (CoRR, CoWR, CoRW, CoWW) that use a single location.
 
@@ -89,17 +89,18 @@ Nine tests were generated with diyone7 (herdtools7 7.58): SB, MP, LB, 2+2W, S, W
 LB+datas and IRIW+addrs, which add a data or address dependency to LB and IRIW. Four coherence tests
 (CoRR, CoWR, CoRW, CoWW) were generated with \texttt{diyone7 -oneloc}. For CoWR, CoRW and CoWW,
 diyone7 wrote the final condition in the wrong order, so CoRW and CoWW came out allowed even under SC.
-I kept diyone7's code and changed only the \texttt{exists} line of those three tests, recording the
-original condition in a \texttt{Fix=} header line.
+diyone7's code was kept and only the \texttt{exists} line of those three tests was changed, with the
+original condition recorded in a \texttt{Fix=} header line.
 
-To check that every weak outcome is reachable at all, I added \texttt{none.cat}, a model with no
-axioms. All 13 tests are allowed under it, so whenever a model forbids a test, the reason is the
-model's rules, not a broken test.
+A model with no axioms, \texttt{none.cat}, checks that every weak outcome is reachable at all. All 13
+tests are allowed under it, so whenever a model forbids a test, the reason is the model's rules, not a
+broken test.
 
 \subsection{Baselines and the 16 candidates}
-The baselines are my own \texttt{none.cat}, \texttt{rlx.cat}, \texttt{ra.cat}, \texttt{sra.cat},
-\texttt{tso.cat} and \texttt{sc.cat}, plus herd7's \texttt{aarch64.cat}. The 16 candidates have the shape
-of \texttt{tso.cat}: a coherence axiom plus
+The baselines are six models written for this project, \texttt{none.cat}, \texttt{rlx.cat},
+\texttt{ra.cat}, \texttt{sra.cat}, \texttt{tso.cat} and \texttt{sc.cat}, plus herd7's \texttt{aarch64.cat}.
+They span the range from no ordering at all to SC and provide reference points for the inference. The
+16 candidates have the shape of \texttt{tso.cat}: a coherence axiom plus
 $\mathit{acyclic}(\mathit{ppo} \cup \mathit{rfe} \cup \mathit{co} \cup \mathit{fr})$, where
 $\mathit{ppo}$ keeps the program-order pairs whose flag is set. There is one yes/no flag per pair kind:
 \pair{W}{W}, \pair{W}{R}, \pair{R}{R} and \pair{R}{W} (different locations, dependencies ignored).
@@ -144,7 +145,7 @@ count and the total number of runs. All hashes matched on both chips.
 
 % =====================================================================================
 \section{Phase 1: simulated ground truth}\label{sec:phase1}
-Before using hardware, I checked the inference on simulated observations: a test counts as
+Before the hardware runs, the inference was validated on simulated observations: a test counts as
 observed exactly when a known model allows it. Table~\ref{tab:phase1} shows the result.
 
 \begin{table}[htbp]
@@ -177,52 +178,53 @@ and causality without one global order of writes (RA, SRA).
 \end{table}
 
 Neither chip showed an outcome that \texttt{aarch64.cat} forbids, and every litmus7 hash matched
-herd7's, so the hardware ran exactly the tests herd7 analysed. The interesting part is which allowed
-outcomes never appeared.
+herd7's, so the hardware ran exactly the tests herd7 analysed. The informative results are the allowed
+outcomes that never appeared.
 
 LB never appeared: 0 of 50M runs on the M4 and 0 of 20M on the S25. Both chips behave as if \pair{R}{W}
-order is preserved, which answers my first question: the M4 in Arm mode is stricter than the Arm
+order is preserved. This answers question (1): the M4 in Arm mode is stricter than the Arm
 specification on these tests. Never seeing an outcome does not prove it is impossible. By the rule of
 three~\cite{ruleofthree}, 0 in $N$ runs gives a 95\% upper bound of about $3/N$ on the rate per run:
 about $6\times10^{-8}$ for the M4 and $1.5\times10^{-7}$ for the S25. This assumes independent runs,
 which litmus iterations are not strictly, since several copies of a test run side by side and
-iterations follow each other closely. I report this bound instead of running a longer LB stress test,
-which Prof. Mansky said is reasonable. He pointed me to a StackOverflow discussion of whether any Armv8
-processor shows LB~\cite{so79930460}. Its answer links to the herdtools developers' hardware
-results~\cite{maranget-tests}, where Apple's M1 and M2 also never showed LB (0 of 734M and 0 of 4.0G
-runs). The same page shows LB on 2 of its 27 Armv8 machines: a Snapdragon 820, and an Amlogic S922X,
-whose big cores are Cortex-A73. Both are older designs. Khayet and Morrison report that Cortex cores
-from the A76 on do not reorder loads with later stores~\cite{khayet2026}. So the missing LB reflects
-the design of modern cores, not the architecture, which allows it.
+iterations follow each other closely. The absence of LB is reported with this bound rather than with a
+longer stress test. A Stack Overflow discussion of whether any Armv8 processor shows
+LB~\cite{so79930460} links to the herdtools developers' hardware results~\cite{maranget-tests}, in
+which Apple's M1 and M2 also never showed LB (0 of 734M and 0 of 4.0G runs). The same page shows LB on
+2 of its 27 Armv8 machines: a Snapdragon 820, and an Amlogic S922X, whose big cores are Cortex-A73.
+Both are older designs. Khayet and Morrison report that Cortex cores from the A76 on do not reorder
+loads with later stores~\cite{khayet2026}. The missing LB therefore reflects the design of modern cores,
+not the architecture, which allows it.
 
 The chips differ on stores. The M4 showed 2+2W 126 times and S 29 times in 50M runs. The S25 never
-showed either in 20M runs, although at the M4's rates I would expect about 50 and 12. This is why the
+showed either in 20M runs, although about 50 and 12 would be expected at the M4's rates. This is why the
 best fits differ (Table~\ref{tab:survivors}): 0001 for the M4, where only \pair{R}{W} is kept, and
 1001 for the S25, where \pair{W}{W} and \pair{R}{W} are kept. The herdtools results show 2+2W on the M1
-and M2 as well. One possible explanation, and only a hypothesis, is that Apple's performance cores let
-a store that hits in the cache overtake an older store that misses~\cite{khayet2026}.
+and M2 as well. One possible explanation, offered only as a hypothesis, is that Apple's performance
+cores let a store that hits in the cache overtake an older store that misses~\cite{khayet2026}.
 
 MP is rare on the S25: 6 times in 20M runs, all in one of the two runs. Since the S25 keeps its stores
-in order, MP can only come from the reader's two loads being reordered. That fits IRIW, which also
-needs read-read reordering and appeared 88,090 times in 20M runs. Following my rules, MP counts as
-observed.
+in order, MP can only come from the reader's two loads being reordered. This is consistent with IRIW,
+which also needs read-read reordering and appeared 88,090 times in 20M runs. Under the inference rules,
+MP counts as observed.
 
-Rates vary a lot between runs. On the S25, WRC appeared 3 times in one run and 2,225 times in the
-other. The macOS and Android setups also differ: no thread pinning and 10 cores on the M4, random
-pinning and 8 cores on the S25. So I compare the chips only on whether an outcome was seen or never
-seen, not on how often.
+Rates vary considerably between runs. On the S25, WRC appeared 3 times in one run and 2,225 times in
+the other. The macOS and Android setups also differ: no thread pinning and 10 cores on the M4, random
+pinning and 8 cores on the S25. The chips are therefore compared only on whether an outcome was seen,
+not on how often.
 
 % =====================================================================================
 \section{Release/acquire extension and the C11 mapping}\label{sec:ra}
-At Prof. Mansky's suggestion, I reran the seven shapes using Arm's release/acquire instructions.
-In \texttt{+rel+acq}, every store is STLR and every load is LDAR. In \texttt{+rel+acqpc}, every store is
-STLR and every load is LDAPR, the weaker acquire load (both chips support it: the M4 reports
-\texttt{FEAT\_LRCPC}, the S25 lists \texttt{lrcpc}). These are the instructions that C11 release stores and
-acquire loads compile to on AArch64: \texttt{memory\_order\_release} stores become STLR, and
-\texttt{memory\_order\_acquire} loads become LDAR, or LDAPR on cores that have it~\cite{c11mappings}.
-My \texttt{ra.cat} treats every access as release/acquire, so it is the theoretical RA model of C11's
-release/acquire fragment~\cite{lahav2016}. The 14 tests were generated with diyone7 and run with the same
-settings as Section~\ref{sec:hw}; all hashes matched.
+The seven shapes were also run with Arm's release/acquire instructions, which are the instructions
+that C11 release/acquire atomics compile to. In \texttt{+rel+acq}, every store is STLR and every load
+is LDAR. In \texttt{+rel+acqpc}, every store is STLR and every load is LDAPR, the weaker acquire load
+(both chips support it: the M4 reports \texttt{FEAT\_LRCPC}, the S25 lists \texttt{lrcpc}). On AArch64,
+\texttt{memory\_order\_release} stores become STLR, and \texttt{memory\_order\_acquire} loads become
+LDAR, or LDAPR on cores that have it~\cite{c11mappings}. The \texttt{ra.cat} baseline treats every
+access as release/acquire, so it is the theoretical RA model of C11's release/acquire
+fragment~\cite{lahav2016}. Comparing the hardware with it tests whether the compilation mapping is
+sound. The 14 tests were generated with diyone7 and run with the same settings as
+Section~\ref{sec:hw}; all hashes matched.
 
 \begin{table}[htbp]
 \centering\small
@@ -236,8 +238,8 @@ compile to STLR and LDAPR on cores that have LDAPR, and sequentially consistent 
 and LDAR~\cite{c11mappings}. A mapping is correct if the compiled code never shows an outcome that the
 language model forbids. With LDAPR, the only weak outcome either chip showed was SB, which RA allows.
 MP+rel+acqpc, the message-passing pattern that release/acquire exists to make safe, never appeared on
-either chip. So the mapping holds on this suite. With LDAR, Arm forbids all seven outcomes and none
-appeared, so on these tests STLR and LDAR behave like SC.
+either chip. The mapping therefore holds on this suite. With LDAR, Arm forbids all seven outcomes and
+none appeared, so on these tests STLR and LDAR behave like SC.
 
 On every test that \texttt{ra.cat} forbids, \texttt{aarch64.cat} forbids it too, and Arm is stronger
 than RA on five tests. IRIW and 2+2W, in both variants, are forbidden because Arm's memory is
@@ -251,16 +253,16 @@ are the same test, because 2+2W has no loads.
 
 % =====================================================================================
 \section{Operational model and comparison with Arm's Flat model}\label{sec:op}
-The candidates are axiomatic: they accept or reject a whole execution at once. To see them as a
-machine that runs step by step, I built an operational version (\texttt{docs/opmodel.md},
-\texttt{scripts/opmodel.py}). Picture a shared whiteboard that holds the value of every location.
-There is only one whiteboard, so when a thread writes, every other thread sees the new value at the
-same moment, and the machine is multi-copy atomic. Each thread also has a to-do list of its unfinished
-instructions, in program order. At each step, any thread may cross off any instruction on its list,
-even one that is not first, unless an earlier unfinished instruction touches the same location, or the
-flag for that pair of instruction kinds holds it back. A load copies a value from the whiteboard into a
-register, and a store writes its value on the whiteboard. Trying every order of steps gives every final
-state the model allows.
+The candidates are axiomatic: they accept or reject a whole execution at once. An operational version
+runs a test step by step, which makes the effect of each flag concrete (\texttt{docs/opmodel.md},
+\texttt{scripts/opmodel.py}). The machine can be described as a shared whiteboard that holds the value
+of every location. There is only one whiteboard, so when a thread writes, every other thread sees the
+new value at the same moment, and the machine is multi-copy atomic. Each thread also has a to-do list of
+its unfinished instructions, in program order. At each step, any thread may cross off any instruction
+on its list, even one that is not first, unless an earlier unfinished instruction touches the same
+location, or the flag for that pair of instruction kinds holds it back. A load copies a value from the
+whiteboard into a register, and a store writes its value on the whiteboard. Trying every order of steps
+gives every final state the model allows.
 
 Under candidate 0001, LB is impossible. Each thread's store must wait for that thread's own load,
 because \pair{R}{W} is kept. For both loads to read 1, each load must come after the other thread's
@@ -268,15 +270,15 @@ store. Following these waits around gives a circle: P0's load would have to happ
 \pair{R}{W} off, both stores can go first, and LB appears.
 
 For all 16 flag settings on all 13 tests, the machine finds exactly the final states that herd7 lists
-for the matching candidate: \OpMatch{} of \OpPairs{} pairs, \OpStates{} states on each side. I also broke
-the machine on purpose, once by dropping the same-location rule and once by swapping the \pair{W}{R} and
-\pair{R}{W} flags. Both broken versions fail the comparison, so the check can catch mistakes.
+for the matching candidate: \OpMatch{} of \OpPairs{} pairs, \OpStates{} states on each side. Two
+deliberately broken versions of the machine, one without the same-location rule and one with the
+\pair{W}{R} and \pair{R}{W} flags swapped, both fail the comparison, so the check can detect errors.
 
 \subsection*{Comparison with Flat}
 Flat~\cite{pulte2018} is Arm's operational model, implemented in rmem~\cite{rmem}. rmem could not be
-installed on my Mac (its opam package needs an OCaml version older than 4.12, which opam does not offer
-on Apple Silicon), so I ran Flat in the RMEM web interface on the five tests where my machines and Arm
-can differ (Table~\ref{tab:flat}). Flat agrees
+installed on the Apple Silicon machine used here (its opam package needs an OCaml version older than
+4.12, which opam does not offer on Apple Silicon), so Flat was run in the RMEM web interface on the
+five tests where the machines and Arm can differ (Table~\ref{tab:flat}). Flat agrees
 with \texttt{aarch64.cat} on all five. In RMEM's output, a final state marked \texttt{*>} satisfies the
 test's condition; Figure~\ref{fig:rmem} shows LB+datas, where only 3 of the 4 possible final states are
 reachable and none is marked.
@@ -284,8 +286,8 @@ reachable and none is marked.
 \begin{table}[htbp]
 \centering\small
 \input{tables/flat.tex}
-\caption{My machine for the two best fits, Arm's axiomatic model, and Flat (RMEM web interface,
-exhaustive search). Machine 1001 is \cand{cand\_WW1\_WR0\_RR0\_RW1}.}
+\caption{The operational machine for the two best fits, Arm's axiomatic model, and Flat (RMEM web
+interface, exhaustive search). Machine 1001 is \cand{cand\_WW1\_WR0\_RR0\_RW1}.}
 \label{tab:flat}
 \end{table}
 
@@ -297,67 +299,65 @@ satisfies the condition, so the weak outcome is forbidden.}
 \label{fig:rmem}
 \end{figure}
 
-My machine and Flat share one flat, multi-copy atomic memory, and both keep a thread's accesses to one
-location in order. They differ on LB, because my \pair{R}{W} rule forbids it while Flat lets an
-independent store go before an earlier load. They also differ on IRIW+addrs, because Flat tracks the
-address dependency and my machine ignores dependencies. Both forbid LB+datas, but for different reasons:
-Flat because of the data dependency, my machines because of the \pair{R}{W} rule. Flat also models
-out-of-order and speculative execution, real instruction semantics, restarts, store forwarding and
-barriers. My machine has two limits, neither of which affects my 13 tests: it has no store forwarding,
-and it puts all accesses, including a thread's repeated accesses to one location, into one global
-order.
+The machine and Flat share one flat, multi-copy atomic memory, and both keep a thread's accesses to one
+location in order. They differ on LB, because the machine's \pair{R}{W} rule forbids it while Flat lets
+an independent store go before an earlier load. They also differ on IRIW+addrs, because Flat tracks the
+address dependency and the machine ignores dependencies. Both forbid LB+datas, but for different
+reasons: Flat because of the data dependency, the machines because of the \pair{R}{W} rule. Flat also
+models out-of-order and speculative execution, real instruction semantics, restarts, store forwarding
+and barriers. The machine has two limits, neither of which affects the 13 tests: it has no store
+forwarding, and it puts all accesses, including a thread's repeated accesses to one location, into one
+global order.
 
 % =====================================================================================
 \section{Problems and limitations}
 \begin{itemize}
   \item \textbf{diyone7 conditions.} With \texttt{-oneloc}, diyone7 wrote wrong final conditions for
-        CoWR, CoRW and CoWW. I fixed only the \texttt{exists} lines and validated them with
+        CoWR, CoRW and CoWW. Only the \texttt{exists} lines were corrected, and they were validated with
         \texttt{none.cat}.
-  \item \textbf{herd7 quirks.} herd7 exits normally when a model fails to load, so my scripts stop when
+  \item \textbf{herd7 quirks.} herd7 exits normally when a model fails to load, so the scripts stop when
         its result line is missing. It does not look for \texttt{include}d files next to the model, and it
         loads its own \texttt{sc.cat}/\texttt{tso.cat} unless given a full path.
   \item \textbf{macOS toolchain.} The Xcode license was never accepted, and the newest SDK was too new
-        for the linker. I used the Command Line Tools with a matching SDK, without changing system
-        settings.
+        for the linker. The Command Line Tools with a matching SDK were used instead, without changing
+        system settings.
   \item \textbf{No thread pinning on macOS.} M4 threads may run on performance or efficiency cores.
   \item \textbf{Android core limits.} In a first S25 attempt, Android reduced the cores available to
         Termux from 8 to 6 to 4 and refused thread pinning; CoRR then took 671 s. That run was
         incomplete and is not used.
   \item \textbf{rmem.} Not installable on Apple Silicon (OCaml version constraint); Flat was run by hand on
         five tests only. RMEM's console keeps old output between tests, so the first LB+datas and
-        IRIW+addrs attempts showed stale results; I reloaded the page before each test and reran them.
+        IRIW+addrs attempts showed stale results; the page was reloaded before each test and both tests
+        were rerun.
   \item \textbf{Limits of the candidates.} No dependencies, no barriers, and always multi-copy atomic,
         so models like Arm (dependencies) or RA (no global write order) can only be approximated.
 \end{itemize}
 
 % =====================================================================================
-\section{What I set out to do and what I accomplished}\label{sec:plan}
+\section{Project scope and completion}\label{sec:plan}
 
-Table~\ref{tab:plan} lists the items from the proposal (\texttt{docs/proposal.pdf}), the plan in the
-project notes and the check-in, with what happened to each.
+Table~\ref{tab:plan} compares the work planned in the proposal (\texttt{docs/proposal.pdf}) and the
+check-in with what was completed.
 
 \begin{table}[htbp]
 \centering\small
-\begin{tabular}{p{0.34\linewidth}lp{0.44\linewidth}}
+\begin{tabular}{p{0.36\linewidth}lp{0.40\linewidth}}
 \toprule
-Item & Status & Notes \\
+Planned item & Status & Notes \\
 \midrule
-Phase 1: validate inference on simulated data & Done & Five truths (SC, TSO, RA, SRA, Arm); SC and TSO recovered exactly \\
-Phase 2: Apple M4, Arm mode & Done & 13 tests, 20M to 50M runs each \\
-Phase 3: Apple M4, TSO mode (Ubuntu VM, TSOEnabler) & Dropped & After the check-in, Prof. Mansky asked for the release/acquire extension and suggested the operational model. TSO mode needed a Linux VM plus a kernel module, so I prioritized his requests. Future work \\
-Proposal prediction: M4 keeps \pair{R}{W} & Supported & LB 0 of 50M (soft evidence) \\
-Stretch: Samsung S25 Ultra via Termux & Done & Two runs, 20M per test \\
-Extra S25 runs (to 50M per test) & Not done & 20M runs were enough to show the 2+2W and S difference from the M4 \\
-Pixel 8 (a friend's phone) & Dropped & Depended on a friend running the package remotely; the S25 already gives a non-Apple Arm core for comparison \\
-Stretch: LDAR/STLR tests & Done & Extended with LDAPR; 14 tests on both chips \\
-Release/acquire vs theoretical RA (Prof. Mansky) & Done & Section~\ref{sec:ra} \\
-Operational model (planned in OCaml) & Changed & Written in Python, like the rest of the pipeline; \OpMatch{}/\OpPairs{} match with herd7 \\
-Paper proof that SB, 2+2W, LB, IRIW each pin one flag & Not done & Covered empirically by the prediction-table checks and the \OpMatch{}/\OpPairs{} operational/axiomatic agreement. Future work \\
-Comparison with Arm's Flat model & Changed & rmem not installable (OCaml constraint); five tests by hand in RMEM web \\
-LB stress test (check-in) & Not done & LB never seen (0 of 50M on the M4, 0 of 20M on the S25); reported with a bound instead, as Prof. Mansky suggested~\cite{so79930460} \\
+Phase 1: validate the inference method on simulated ground truth & Completed & Five reference models (SC, TSO, RA, SRA, Arm); SC and TSO recovered exactly \\
+Phase 2: Apple M4, Arm mode & Completed & 13 tests, 20M to 50M runs each \\
+Hypothesis: the M4 preserves \pair{R}{W} order & Supported & LB not observed in 50M runs \\
+Phase 3: Apple M4, TSO mode & Not completed & Replaced, per check-in feedback, by the release/acquire extension and the operational model; future work \\
+Second Arm implementation: Samsung Galaxy S25 Ultra (Snapdragon 8 Elite) & Completed & All 27 tests, 20M runs each \\
+Release/acquire instructions and comparison with theoretical RA & Completed & Extended with LDAPR; 14 tests on both devices (Section~\ref{sec:ra}) \\
+Operational model and comparison with the axiomatic candidates & Completed & Implemented in Python; \OpMatch{}/\OpPairs{} agreement with herd7 \\
+Comparison with Arm's Flat operational model & Partially completed & Five tests in the RMEM web interface; the command-line tool could not be installed on Apple Silicon \\
+Paper proof that four tests each determine one ordering flag & Not completed & Verified empirically through the prediction tables; future work \\
+LB stress test & Not completed & Absence of LB reported with a statistical bound, consistent with published herdtools results~\cite{so79930460} \\
 \bottomrule
 \end{tabular}
-\caption{Planned items and their status.}
+\caption{Planned work and completion status.}
 \label{tab:plan}
 \end{table}
 
@@ -367,7 +367,6 @@ LB stress test (check-in) & Not done & LB never seen (0 of 50M on the M4, 0 of 2
   \item Stress-test LB with many more runs and other litmus7 settings, to strengthen or overturn the
         \pair{R}{W} result.
   \item Run the suite in the M4's hardware TSO mode and compare with x86-TSO (question 2).
-  \item Run the Android package on more phones (e.g.\ the Pixel 8).
   \item Add dependency-aware flags to the candidates (e.g.\ \pair{R}{W} kept only when data-dependent),
         and candidates without a single global write order.
   \item Run rmem locally in a Linux VM to check all 13 tests and the release/acquire tests under Flat.
@@ -402,16 +401,16 @@ Path & Contents \\
 \end{table}
 
 \subsection*{AI use}
-I used Claude for planning and Claude Code, an AI coding agent working in this
-repository, for setup and implementation. Claude Code installed the tools, generated the tests with
-diyone7, wrote the \texttt{.cat} models and all scripts, ran herd7 and the M4 hardware runs, built the
-Android package, drafted \texttt{docs/opmodel.md}, \texttt{docs/flat\_comparison.md}, the check-in and
-this report, and kept \texttt{notes.md}. I gave the points each section of the report should make,
-and Claude Code wrote the prose from them and checked every number against the result files. I specified each step and the expected results to
-check against, made the decisions when results disagreed with expectations (for example, fixing only
-the coherence tests' conditions and counting MP as observed), ran the S25 tests on my phone and the Flat
-tests in the RMEM web interface, and reviewed the explanations of every model and script.
-
+Claude was used for planning, and Claude Code, an AI coding agent working in this repository, for setup
+and implementation. Claude Code installed the tools, generated the tests with diyone7, wrote the
+\texttt{.cat} models and all scripts, ran herd7 and the M4 hardware runs, built the Android package,
+drafted \texttt{docs/opmodel.md}, \texttt{docs/flat\_comparison.md}, the check-in and this report, and
+kept \texttt{notes.md}. The report prose was written by Claude Code from the author's outline of each
+section, and every number was checked against the result files. The author specified each step and the
+expected results to check against, resolved the cases where results disagreed with expectations (for
+example, correcting only the coherence tests' conditions and counting MP as observed), ran the S25
+tests and the Flat tests in the RMEM web interface, and reviewed the explanations of every model and
+script.
 
 \bibliographystyle{plain}
 \bibliography{refs}

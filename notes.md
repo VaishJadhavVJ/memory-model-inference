@@ -790,3 +790,20 @@ reran those two.
   no overfull boxes, no undefined references, no TODO, no em/en dashes.
 - Saved the compiled PDF as `docs/report/report.pdf`. Rewrote README.md (summary, link to the report,
   file guide, how to reproduce). `docs/proposal.pdf` is still not in the repo.
+
+## 2026-12-01 — Report revised to a neutral report tone
+
+- Rewrote the prose of `docs/report/main.tex`: no personal backstory or decision narrative, no attribution
+  of ideas or requests to the instructor (only "per check-in feedback", once, in the scope table), Pixel 8
+  and "extra S25 runs" removed everywhere, first person removed (passive voice / "this project"). The
+  introduction now states the two research questions, which Sections 5 and 10 refer to.
+- Section 9 replaced with the given "Project scope and completion" block (label `sec:plan` kept).
+- AI-use paragraph rewritten in the same neutral tone, same facts ("the author" for my part).
+- Checks: the set of citations, references, labels, table inputs and the figure is identical before and
+  after (diff of counts); no number changed except the scope table's column widths. Search for friend,
+  Mansky, professor, instructor, prioriti, decided, suggested, asked, felt, honestly (plus chose, pixel):
+  no hits in main.tex; one hit in refs.bib (`note = {Asked April 23, 2026}`, Stack Overflow's posting
+  date, kept as citation metadata). No first person, no em/en dashes.
+- Compiled (pdflatex + bibtex): 11 pages, body pages 1-8, references page 9, appendix 10-11, no overfull
+  boxes, no undefined references. Updated `docs/report/report.pdf`.
+- README.md: summary moved from first person to "This project ..."; no hits for the same terms.
