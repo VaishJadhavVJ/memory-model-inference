@@ -833,3 +833,13 @@ no overfull boxes. Updated docs/report/report.pdf.
   header cells (27 machines): Apple machines A8X 0/7.6G, A10XFusion 0/3.3G, iPhone7 0/620M, M1 0/734M,
   M2 0/4.0G; only Snapdragon820 (18M/6.1G) and S922X-N2Plus (1.2M/948M) show LB.
 - Recompiled: 11 pages, body 1-8, no overfull boxes. Updated docs/report/report.pdf.
+
+## 2026-12-01 — LB paragraph: machine names and Cortex-A76 note
+
+- Section 5 now reads "... only 2 of 27 Armv8 machines showed it (a Snapdragon 820 and an Amlogic S922X),
+  and none of the five Apple chips did (A8X through M2)." The five Apple machines on the herdtools page are
+  A8X, A10XFusion, iPhone7, M1, M2 (all 0 for LB, recorded above).
+- Added: "Khayet and Morrison also note that Arm's Cortex cores explicitly prohibit load-to-store reordering
+  from the Cortex-A76 onward" with \cite{khayet2026}. This is the paper's claim as I reported it; the paper
+  is not in the repo, so it was not checked here.
+- Recompiled: 11 pages, body 1-8, no overfull boxes. Updated docs/report/report.pdf.
