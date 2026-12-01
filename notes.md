@@ -766,3 +766,27 @@ reran those two.
   5 tests (rmem not installable).
 - **Proposal:** the report now references `docs/proposal.pdf` (intro hints, plan table, files table). The
   PDF itself is not in the repo yet.
+
+## 2026-12-01 — Report text filled in, report.pdf, README
+
+- Filled every TODO(me) block in `docs/report/main.tex` from my outline: introduction (2 paragraphs),
+  hardware interpretation (Section 5), release/acquire and C11 mapping interpretation (Section 6), and the
+  machine explanation plus Flat differences and limits (Section 7). Plain first person; switched the rest of
+  the report from "we" to "I"; replaced the bold run-in headings with unnumbered subsections.
+- Every number in the new prose was checked against the CSVs first: LB 0/50M (M4), 0/20M (S25); rule of
+  three 3/50M = 6e-8 and 3/20M = 1.5e-7; 2+2W 126/50M and S 29/50M on the M4, 0/20M on the S25, which is
+  50.4 and 11.6 expected at the M4's rates; MP 6/20M and IRIW 88,090/20M on the S25; WRC 3 vs 2225 between
+  S25 runs; SB+rel+acqpc 4,655/50M (M4) and 51/20M (S25), SB+rel+acq 0 on both; no +rel+acq test seen;
+  M1/M2 from the herdtools page as recorded on 2026-11-28.
+- Not checkable from my data, stated with attribution: Khayet and Morrison's claims (Cortex A76 and later
+  do not reorder loads with later stores; Apple P cores may let cache-hitting stores overtake older misses,
+  given as a hypothesis) and that the S922X's big cores are Cortex-A73 (the herdtools page only names
+  "S922X-N2Plus").
+- Updated the AI-use paragraph: Claude Code also wrote the report prose from my points and checked the
+  numbers.
+- Layout: floats `[htbp]`, compact lists (enumitem), RMEM figure at 0.8 width, appendix tables pinned with
+  `[H]`, `\clearpage` before the appendix; dropped two Problems items that repeated Section 5. Result:
+  11 pages, body pages 1-8 (text 1-7, plan and file tables on 8), references page 9, appendix pages 10-11;
+  no overfull boxes, no undefined references, no TODO, no em/en dashes.
+- Saved the compiled PDF as `docs/report/report.pdf`. Rewrote README.md (summary, link to the report,
+  file guide, how to reproduce). `docs/proposal.pdf` is still not in the repo.
