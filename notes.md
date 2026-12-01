@@ -807,3 +807,15 @@ reran those two.
 - Compiled (pdflatex + bibtex): 11 pages, body pages 1-8, references page 9, appendix 10-11, no overfull
   boxes, no undefined references. Updated `docs/report/report.pdf`.
 - README.md: summary moved from first person to "This project ..."; no hits for the same terms.
+
+## 2026-12-01 — Humanizer pass on the report
+
+Ran the humanizer skill on `docs/report/main.tex` (all 11 sections and both appendices reviewed; prose only).
+Fixed staged contrasts ("advertise performance, not the rules", "the model's rules, not a broken test",
+"not the architecture", "rather than a longer stress test"), the run-up "The main findings are as follows",
+the staging line "The informative results are ...", stacked qualifiers ("one possible explanation, offered
+only as a hypothesis"), "can be described as", the C11 mapping stated three times in Section 6 (now once,
+with its citation), and the bold labels on the Problems items. Section 9 block unchanged. Checked: no
+number lost or changed; same set of citations, references, labels and inputs (one duplicate
+`\cite{c11mappings}` dropped with the duplicate sentence); no em/en dashes. Recompiled: 11 pages, body 1-8,
+no overfull boxes. Updated docs/report/report.pdf.
