@@ -819,3 +819,17 @@ with its citation), and the bold labels on the Problems items. Section 9 block u
 number lost or changed; same set of citations, references, labels and inputs (one duplicate
 `\cite{c11mappings}` dropped with the duplicate sentence); no em/en dashes. Recompiled: 11 pages, body 1-8,
 no overfull boxes. Updated docs/report/report.pdf.
+
+## 2026-12-01 — LB wording in Section 5
+
+- Replaced "The architecture allows LB; its absence on the M4 and the S25 comes from the design of modern
+  cores." with "The architecture allows LB, but it is rare in practice: on the herdtools results page only
+  2 of 27 Armv8 machines showed it, and none of the Apple chips did."
+- Removed the two sentences that tied LB's absence to core design: the Snapdragon 820 / Amlogic S922X
+  sentence with "both older designs" and the S922X Cortex-A73 claim, and the Khayet and Morrison claim
+  about Cortex A76 and later. No sentence in the report or README now attributes LB's absence to core
+  design. Khayet and Morrison remain cited for the proposal's prediction and the 2+2W hypothesis.
+- Verified "none of the Apple chips did" by re-fetching the herdtools page and parsing the LB row with its
+  header cells (27 machines): Apple machines A8X 0/7.6G, A10XFusion 0/3.3G, iPhone7 0/620M, M1 0/734M,
+  M2 0/4.0G; only Snapdragon820 (18M/6.1G) and S922X-N2Plus (1.2M/948M) show LB.
+- Recompiled: 11 pages, body 1-8, no overfull boxes. Updated docs/report/report.pdf.

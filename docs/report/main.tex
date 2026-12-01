@@ -187,11 +187,9 @@ which litmus iterations are not strictly, since several copies of a test run sid
 iterations follow each other closely. This bound is reported in place of a
 longer LB stress test. A Stack Overflow discussion of whether any Armv8 processor shows
 LB~\cite{so79930460} links to the herdtools developers' hardware results~\cite{maranget-tests}, in
-which Apple's M1 and M2 also never showed LB (0 of 734M and 0 of 4.0G runs). The same page shows LB on
-2 of its 27 Armv8 machines, both older designs: a Snapdragon 820, and an Amlogic S922X, whose big
-cores are Cortex-A73. Khayet and Morrison report that Cortex cores from the A76 on do not reorder loads
-with later stores~\cite{khayet2026}. The architecture allows LB; its absence on the M4 and the S25
-comes from the design of modern cores.
+which Apple's M1 and M2 also never showed LB (0 of 734M and 0 of 4.0G runs). The architecture allows
+LB, but it is rare in practice: on the herdtools results page only 2 of 27 Armv8 machines showed it,
+and none of the Apple chips did.
 
 The chips differ on stores. The M4 showed 2+2W 126 times and S 29 times in 50M runs. The S25 never
 showed either in 20M runs, although about 50 and 12 would be expected at the M4's rates. This is why the
