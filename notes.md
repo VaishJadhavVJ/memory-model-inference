@@ -926,3 +926,8 @@ no overfull boxes. Updated docs/report/report.pdf.
   recovery.
 - The longer intro pushed Table 1 to page 2 (14 pages); \arraystretch 0.9 in that table brings it back.
   13 pages, no overfull/underfull boxes, no undefined references.
+
+## 2026-12-02 — README plan table: candidate-space row
+
+- Added the "Candidate space" row to the README plan table, same wording as report Table 8 (notes in
+  parentheses, since the README table has no Notes column).

@@ -268,6 +268,7 @@ python3 scripts/infer.py results/obs_s25.csv
 
 | Planned item | Status |
 |---|---|
+| Candidate space: 32 candidates (four ordering flags plus a multi-copy atomicity flag) | Changed (16 candidates; multi-copy atomicity flag dropped, the fallback named in the proposal's risk section) |
 | Phase 1: validate the method on simulated ground truth | Completed |
 | Phase 2: Apple M4, Arm mode | Completed |
 | Hypothesis: the M4 preserves R->W order | Supported |
