@@ -912,3 +912,17 @@ no overfull boxes. Updated docs/report/report.pdf.
 - Layout: the longer caption pushed Table 1 off page 1, so it is now \footnotesize; Table 5 and the scope table
   are [H] (the \FloatBarrier gave the scope table a page of its own); scope table columns ragged-right.
   13 pages (body 1-10, references 11, appendix 12-13), no overfull/underfull boxes, no undefined references.
+
+## 2026-12-02 — report: non-observation claims worded as behaviour
+
+- Five sentences reworded so results from never seeing an outcome read as behaviour, not hardware facts:
+  "turned out stricter than the Arm specification" -> "behaved more strictly than the Arm specification
+  requires on these tests" (intro, Section 5 opening); "is stricter than the Arm specification on these
+  tests" -> "behaves more strictly than the Arm specification requires on these tests"; "it also keeps its
+  stores in order" -> "it also behaved as if it keeps its stores in order" (intro, Section 5 opening);
+  "Since the S25 keeps its stores in order" -> "If the S25 keeps its stores in order, as its results suggest".
+- Section 5, after the best-fits paragraph: both best fits still allow IRIW+addrs (0 on both chips, F under
+  aarch64.cat); the candidates ignore dependencies, so each best fit is the closest candidate, not an exact
+  recovery.
+- The longer intro pushed Table 1 to page 2 (14 pages); \arraystretch 0.9 in that table brings it back.
+  13 pages, no overfull/underfull boxes, no undefined references.

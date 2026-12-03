@@ -45,10 +45,10 @@ Arm specification allows, and (2) whether its TSO mode matches x86-TSO.
 Each chip is treated as a black box. Small litmus tests are run on it millions of times with litmus7,
 and the weak outcomes that appear are recorded. herd7 determines which outcomes each of 16 candidate
 models allows, and every outcome a chip shows eliminates the candidates that forbid it. Question (2)
-was not addressed (Section~\ref{sec:plan}). The M4 in Arm mode turned out stricter than the Arm
-specification: LB was never observed, as the proposal predicted on the basis of Khayet and
-Morrison~\cite{khayet2026}. The S25 never showed LB either, and it also keeps its stores
-in order. The C11 release/acquire compilation mapping holds on both chips for this test suite. The
+was not addressed (Section~\ref{sec:plan}). The M4 in Arm mode behaved more strictly than the Arm specification requires on these tests: LB was
+never observed, as the proposal predicted on the basis of Khayet and
+Morrison~\cite{khayet2026}. The S25 never showed LB either, and it also behaved as if it keeps
+its stores in order. The C11 release/acquire compilation mapping holds on both chips for this test suite. The
 operational model agrees with herd7 on all \OpMatch{} of \OpPairs{} candidate and test pairs, and Arm's
 Flat model agrees with \texttt{aarch64.cat} on all 5 tests checked.
 
@@ -56,7 +56,7 @@ Each row of Table~\ref{tab:glance} links to the section that gives the result an
 numbers come from.
 
 \begin{table}[H]
-\centering\footnotesize
+\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \begin{tabular}{L{0.26\linewidth}L{0.26\linewidth}cL{0.31\linewidth}}
 \toprule
 Question & Answer & Section & Data file \\
@@ -196,8 +196,9 @@ and causality without one global order of writes (RA, SRA).
 
 % =====================================================================================
 \section{Hardware results: Apple M4 and Samsung S25 Ultra}\label{sec:hw}
-The M4 in Arm mode turned out stricter than the Arm specification, since LB was never observed; the
-S25 never showed LB either, and it also keeps its stores in order.
+The M4 in Arm mode behaved more strictly than the Arm specification requires on these tests, since LB
+was never observed; the S25 never showed LB either, and it also behaved as if it keeps its stores in
+order.
 
 \begin{table}[htbp]
 \centering\small
@@ -225,8 +226,8 @@ Neither chip showed an outcome that \texttt{aarch64.cat} forbids, and every litm
 herd7's.
 
 LB never appeared: 0 of 50M runs on the M4 and 0 of 20M on the S25. Both chips behave as if \pair{R}{W}
-order is preserved. This answers question (1): the M4 in Arm mode is stricter than the Arm
-specification on these tests. Never seeing an outcome does not prove it is impossible. By the rule of
+order is preserved. This answers question (1): the M4 in Arm mode behaves more strictly than the Arm
+specification requires on these tests. Never seeing an outcome does not prove it is impossible. By the rule of
 three~\cite{ruleofthree}, 0 in $N$ runs gives a 95\% upper bound of about $3/N$ on the rate per run:
 about $6\times10^{-8}$ for the M4 and $1.5\times10^{-7}$ for the S25. This assumes independent runs,
 which litmus iterations are not strictly, since several copies of a test run side by side and
@@ -246,8 +247,12 @@ best fits differ (Table~\ref{tab:survivors}): 0001 for the M4, where only \pair{
 and M2 as well. A possible cause, not tested here, is that Apple's performance cores let a store
 that hits in the cache overtake an older store that misses~\cite{khayet2026}.
 
-MP is rare on the S25: 6 times in 20M runs, all in one of the two runs. Since the S25 keeps its stores
-in order, MP can only come from the reader's two loads being reordered. This is consistent with IRIW,
+Both best fits still allow IRIW+addrs, which neither chip showed and \texttt{aarch64.cat} forbids.
+The candidates ignore dependencies, so they cannot express this ordering; each best fit is the closest
+candidate in the family, not an exact recovery of the chip's model.
+
+MP is rare on the S25: 6 times in 20M runs, all in one of the two runs. If the S25 keeps its stores
+in order, as its results suggest, MP can only come from the reader's two loads being reordered. This is consistent with IRIW,
 which also needs read-read reordering and appeared 88,090 times in 20M runs. Under the inference rules,
 MP counts as observed.
 
