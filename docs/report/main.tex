@@ -9,6 +9,9 @@
 \usepackage{amsmath}
 \usepackage{enumitem}
 \usepackage{float}
+\usepackage{array}
+\usepackage{placeins}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \setlist{itemsep=1pt, topsep=3pt}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
@@ -16,6 +19,7 @@
 
 \newcommand{\pair}[2]{#1$\to$#2}
 \newcommand{\cand}[1]{\texttt{#1}}
+\newcommand{\datanote}[2]{\par\smallskip{\footnotesize Data: #1. Reproduce: #2.\par}}
 
 \input{tables/numbers.tex}
 
@@ -48,6 +52,36 @@ Morrison~\cite{khayet2026}. The S25 never showed LB either, and it also keeps it
 in order. The C11 release/acquire compilation mapping holds on both chips for this test suite. The
 operational model agrees with herd7 on all \OpMatch{} of \OpPairs{} candidate and test pairs, and Arm's
 Flat model agrees with \texttt{aarch64.cat} on all 5 tests checked.
+
+Each row of Table~\ref{tab:glance} links to the section that gives the result and names the file its
+numbers come from.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{L{0.26\linewidth}L{0.26\linewidth}cL{0.31\linewidth}}
+\toprule
+Question & Answer & Section & Data file \\
+\midrule
+Which candidate fits the M4 best? & 0001: only \pair{R}{W} order kept & \ref{sec:hw} &
+  \texttt{obs\_m4\_arm.csv}, \texttt{obs\_m4\_arm\_inference.csv} \\
+Which candidate fits the S25 best? & 1001: \pair{W}{W} and \pair{R}{W} kept & \ref{sec:hw} &
+  \texttt{obs\_s25.csv}, \texttt{obs\_s25\_inference.csv} \\
+Did either chip show an outcome Arm forbids? & No & \ref{sec:hw}, \ref{sec:ra} &
+  \texttt{predictions.csv}, \texttt{predictions\_ra.csv} \\
+Do the release/acquire tests match \texttt{aarch64.cat}? & Yes, 14 of 14 on both chips & \ref{sec:ra} &
+  \texttt{obs\_m4\_ra.csv}, \texttt{obs\_s25\_ra.csv} \\
+How does Arm compare with theoretical RA? & Arm forbids every outcome RA forbids, plus 5 more &
+  \ref{sec:ra} & \texttt{predictions\_ra.csv} \\
+Does the method recover known models (Phase 1)? & Yes, SC and TSO exactly & \ref{sec:phase1} &
+  \texttt{phase1/}, \texttt{scripts/check\_predictions.py} \\
+Does the operational model match herd7? & Yes & \ref{sec:op} & \texttt{opmodel\_check.csv} \\
+Does Arm's Flat model match \texttt{aarch64.cat}? & Yes, on the 5 tests run & \ref{sec:op} &
+  \texttt{docs/flat\_comparison.md} \\
+\bottomrule
+\end{tabular}
+\caption{Results at a glance. Data files are in \texttt{results/} unless a directory is given.}
+\label{tab:glance}
+\end{table}
 
 % =====================================================================================
 \section{Background}
@@ -143,7 +177,7 @@ count and the total number of runs. All hashes matched on both chips.
 
 % =====================================================================================
 \section{Phase 1: simulated ground truth}\label{sec:phase1}
-Before the hardware runs, the inference was validated on simulated observations: a test counts as
+The inference recovers SC and TSO exactly, with 0 mismatches. Before the hardware runs, the inference was validated on simulated observations: a test counts as
 observed exactly when a known model allows it. Table~\ref{tab:phase1} shows the result.
 
 \begin{table}[htbp]
@@ -151,6 +185,7 @@ observed exactly when a known model allows it. Table~\ref{tab:phase1} shows the 
 \input{tables/phase1.tex}
 \caption{Phase 1. Each row uses one model as the ``hardware''.}
 \label{tab:phase1}
+\datanote{\texttt{results/phase1/}}{\texttt{python3 scripts/phase1.py}}
 \end{table}
 
 SC and TSO lie inside the candidate space and are recovered exactly, with 0 mismatches. Arm, RA and
@@ -160,12 +195,19 @@ and causality without one global order of writes (RA, SRA).
 
 % =====================================================================================
 \section{Hardware results: Apple M4 and Samsung S25 Ultra}\label{sec:hw}
+The M4 in Arm mode turned out stricter than the Arm specification, since LB was never observed; the
+S25 never showed LB either, and it also keeps its stores in order.
 
 \begin{table}[htbp]
 \centering\small
 \input{tables/hw.tex}
 \caption{Weak outcomes seen on hardware, out of all runs, with herd7's verdict for Arm.}
 \label{tab:hw}
+\datanote{\texttt{results/obs\_m4\_arm.csv}, \texttt{results/obs\_s25.csv},
+  \texttt{results/predictions.csv}}{\texttt{python3 scripts/hw\_obs.py results/hw/m4\_arm/run.log
+  results/obs\_m4\_arm.csv} (needs herd7); \texttt{python3 scripts/combine\_obs.py results/obs\_s25.csv
+  results/hw/s25/obs\_1803.csv results/hw/s25/obs\_1806.csv}; \texttt{python3 scripts/predict.py}
+  (needs herd7)}
 \end{table}
 
 \begin{table}[htbp]
@@ -173,6 +215,9 @@ and causality without one global order of writes (RA, SRA).
 \input{tables/survivors.tex}
 \caption{Candidates that survive on each chip, ranked by mismatches.}
 \label{tab:survivors}
+\datanote{\texttt{results/obs\_m4\_arm\_inference.csv}, \texttt{results/obs\_s25\_inference.csv}}{%
+  \texttt{python3 scripts/infer.py results/obs\_m4\_arm.csv}; \texttt{python3 scripts/infer.py
+  results/obs\_s25.csv}}
 \end{table}
 
 Neither chip showed an outcome that \texttt{aarch64.cat} forbids, and every litmus7 hash matched
@@ -212,7 +257,7 @@ not on how often.
 
 % =====================================================================================
 \section{Release/acquire extension and the C11 mapping}\label{sec:ra}
-The seven shapes were also run with Arm's release/acquire instructions. In \texttt{+rel+acq}, every
+The C11 release/acquire compilation mapping holds on both chips for this test suite. The seven shapes were also run with Arm's release/acquire instructions. In \texttt{+rel+acq}, every
 store is STLR and every load is LDAR. In \texttt{+rel+acqpc}, every store is STLR and every load is
 LDAPR, the weaker acquire load (both chips support it: the M4 reports \texttt{FEAT\_LRCPC}, the S25
 lists \texttt{lrcpc}). These are the instructions C11 atomics compile to on AArch64:
@@ -228,6 +273,11 @@ Section~\ref{sec:hw}; all hashes matched.
 \input{tables/ra.tex}
 \caption{Release/acquire tests: herd7 verdicts and weak outcomes seen on hardware.}
 \label{tab:ra}
+\datanote{\texttt{results/obs\_m4\_ra.csv}, \texttt{results/obs\_s25\_ra.csv},
+  \texttt{results/predictions\_ra.csv}}{\texttt{python3 scripts/hw\_obs.py results/hw/m4\_ra/run.log
+  results/obs\_m4\_ra.csv tests/ra} (needs herd7); \texttt{python3 scripts/combine\_obs.py
+  results/obs\_s25\_ra.csv results/hw/s25/obs\_1803\_ra.csv results/hw/s25/obs\_1806\_ra.csv};
+  \texttt{python3 scripts/predict\_ra.py} (needs herd7)}
 \end{table}
 
 Both chips match \texttt{aarch64.cat} on all 14 tests. A mapping is correct if the compiled code never shows an outcome that the
@@ -248,7 +298,8 @@ are the same test, because 2+2W has no loads.
 
 % =====================================================================================
 \section{Operational model and comparison with Arm's Flat model}\label{sec:op}
-The candidates are axiomatic: they accept or reject a whole execution at once. An operational version
+The operational model agrees with herd7 on all \OpMatch{} of \OpPairs{} candidate and test pairs, and
+Arm's Flat model agrees with \texttt{aarch64.cat} on all 5 tests checked. The candidates are axiomatic: they accept or reject a whole execution at once. An operational version
 runs a test step by step, which makes the effect of each flag concrete (\texttt{docs/opmodel.md},
 \texttt{scripts/opmodel.py}). The machine works like a shared whiteboard that holds the value of
 every location. There is only one whiteboard, so when a thread writes, every other thread sees the
@@ -284,6 +335,10 @@ reachable and none is marked.
 \caption{The operational machine for the two best fits, Arm's axiomatic model, and Flat (RMEM web
 interface, exhaustive search). Machine 1001 is \cand{cand\_WW1\_WR0\_RR0\_RW1}.}
 \label{tab:flat}
+\datanote{\texttt{results/predictions.csv}, \texttt{results/opmodel\_check.csv},
+  \texttt{docs/flat\_comparison.md}}{\texttt{python3 scripts/predict.py} and \texttt{python3
+  scripts/opmodel.py} (need herd7); Flat by hand in the RMEM web interface, steps in
+  \texttt{docs/flat\_comparison.md}}
 \end{table}
 
 \begin{figure}[htbp]
@@ -292,6 +347,8 @@ interface, exhaustive search). Machine 1001 is \cand{cand\_WW1\_WR0\_RR0\_RW1}.}
 \caption{RMEM web interface, Flat model, exhaustive search on LB+datas: \texttt{States 3}, and no state
 satisfies the condition, so the weak outcome is forbidden.}
 \label{fig:rmem}
+\datanote{\texttt{docs/figures/rmem/flat\_LB+datas.png}}{\texttt{tests/LB+datas.litmus} in the RMEM web
+  interface, Flat model, exhaustive search (steps in \texttt{docs/flat\_comparison.md})}
 \end{figure}
 
 The machine and Flat share one flat, multi-copy atomic memory, and both keep a thread's accesses to one
@@ -305,28 +362,44 @@ forwarding, and it puts all accesses, including a thread's repeated accesses to 
 global order.
 
 % =====================================================================================
-\section{Problems and limitations}
-\begin{itemize}
-  \item With \texttt{-oneloc}, diyone7 wrote wrong final conditions for
-        CoWR, CoRW and CoWW. Only the \texttt{exists} lines were corrected, and they were validated with
-        \texttt{none.cat}.
-  \item herd7 exits normally when a model fails to load, so the scripts stop when
-        its result line is missing. It does not look for \texttt{include}d files next to the model, and it
-        loads its own \texttt{sc.cat}/\texttt{tso.cat} unless given a full path.
-  \item On macOS, the Xcode license was never accepted and the newest SDK was too new for the
-        linker. The Command Line Tools with a matching SDK were used instead, without changing
-        system settings.
-  \item macOS cannot pin threads to cores, so M4 threads may run on performance or efficiency cores.
-  \item In a first S25 attempt, Android reduced the cores available to
-        Termux from 8 to 6 to 4 and refused thread pinning; CoRR then took 671 s. That run was
-        incomplete and is not used.
-  \item rmem cannot be installed on Apple Silicon (OCaml version constraint), so Flat was run by hand
-        on five tests only. RMEM's console keeps old output between tests, so the first LB+datas and
-        IRIW+addrs attempts showed stale results; the page was reloaded before each test and both tests
-        were rerun.
-  \item The candidates have no dependencies or barriers and are always multi-copy atomic, so models
-        like Arm (dependencies) or RA (no global write order) can only be approximated.
-\end{itemize}
+\section{Demo and reproduction}\label{sec:demo}
+\texttt{python3 demo.py} reproduces the headline results from the saved data in a few seconds and
+needs only Python 3, with no herd7 and no hardware. Below is a verbatim excerpt of its output: the
+inference steps for the M4 and the S25, and the final summary (\texttt{...} marks omitted lines).
+
+\begin{lstlisting}
+4. Which candidates survive on the M4
+   ...
+   results/obs_m4_arm.csv: 2 of 16 candidates survive
+     cand_WW0_WR0_RR0_RW1  mismatches=1  IRIW+addrs
+     cand_WW0_WR0_RR0_RW0  mismatches=3  IRIW+addrs LB LB+datas
+
+5. The same for the Samsung S25 Ultra
+   ...
+   results/obs_s25.csv: 4 of 16 candidates survive
+     cand_WW1_WR0_RR0_RW1  mismatches=1  IRIW+addrs
+     cand_WW0_WR0_RR0_RW1  mismatches=3  2+2W IRIW+addrs S
+     cand_WW1_WR0_RR0_RW0  mismatches=4  IRIW+addrs LB LB+datas S
+     cand_WW0_WR0_RR0_RW0  mismatches=5  2+2W IRIW+addrs LB LB+datas S
+
+...
+
+Summary
+   LB (needs R->W reordering): 0 in 50M runs on the M4, 0 in 20M on the S25
+   M4 best fit:  cand_WW0_WR0_RR0_RW1 (1 mismatch: IRIW+addrs)
+   S25 best fit: cand_WW1_WR0_RR0_RW1 (1 mismatch: IRIW+addrs)
+   Outcomes aarch64.cat forbids, seen on hardware: 0 on the M4, 0 on the S25
+   Release/acquire tests matching aarch64.cat: 14/14 on the M4, 14/14 on the S25
+   Prediction and Phase 1 checks: 15/15 pass
+   Operational model vs herd7: 208/208 pairs identical
+   Flat (RMEM) vs aarch64.cat: 5/5 tests agree
+   Full write-up: docs/report/report.pdf
+\end{lstlisting}
+
+\texttt{python3 demo.py -{}-full} also reruns the herd7 predictions and the operational model and
+reports whether the results differ from the committed files; it needs herd7. The hardware runs need
+litmus7 on the Mac and the Termux package on an Android phone; their raw logs are in
+\texttt{results/hw/}. The repository's \texttt{README.md} gives full directions, with every command.
 
 % =====================================================================================
 \section{Project scope and completion}\label{sec:plan}
@@ -355,6 +428,40 @@ LB stress test & Not completed & Absence of LB reported with a statistical bound
 \caption{Planned work and completion status.}
 \label{tab:plan}
 \end{table}
+\FloatBarrier
+
+% =====================================================================================
+\section{Challenges and limitations}\label{sec:limits}
+
+\subsection*{Challenges}
+\begin{itemize}
+  \item With \texttt{-oneloc}, diyone7 wrote wrong final conditions for
+        CoWR, CoRW and CoWW. Only the \texttt{exists} lines were corrected, and they were validated with
+        \texttt{none.cat}.
+  \item herd7 exits normally when a model fails to load, so the scripts stop when
+        its result line is missing. It does not look for \texttt{include}d files next to the model, and it
+        loads its own \texttt{sc.cat}/\texttt{tso.cat} unless given a full path.
+  \item On macOS, the Xcode license was never accepted and the newest SDK was too new for the
+        linker. The Command Line Tools with a matching SDK were used instead, without changing
+        system settings.
+  \item In a first S25 attempt, Android reduced the cores available to
+        Termux from 8 to 6 to 4 and refused thread pinning; CoRR then took 671 s. That run was
+        incomplete and is not used.
+  \item RMEM's console keeps old output between tests, so the first LB+datas and
+        IRIW+addrs attempts showed stale results; the page was reloaded before each test and both tests
+        were rerun.
+\end{itemize}
+
+\subsection*{Limitations}
+\begin{itemize}
+  \item The candidates have no dependencies or barriers and are always multi-copy atomic, so models
+        like Arm (dependencies) or RA (no global write order) can only be approximated.
+  \item macOS cannot pin threads to cores, so M4 threads may run on performance or efficiency cores.
+  \item rmem cannot be installed on Apple Silicon (OCaml version constraint), so Flat was run by hand
+        on five tests only.
+  \item The M4's hardware TSO mode was not run, so question (2) was not addressed
+        (Section~\ref{sec:plan}).
+\end{itemize}
 
 % =====================================================================================
 \section{Future work}
@@ -378,6 +485,7 @@ LB stress test & Not completed & Absence of LB reported with a statistical bound
 \toprule
 Path & Contents \\
 \midrule
+\texttt{demo.py} & One-command walkthrough of the results (\texttt{-{}-full} reruns herd7) \\
 \texttt{tests/}, \texttt{tests/ra/} & The 13 litmus tests and the 14 release/acquire tests \\
 \texttt{models/baselines/} & \texttt{none}, \texttt{rlx}, \texttt{ra}, \texttt{sra}, \texttt{tso}, \texttt{sc} \texttt{.cat} models \\
 \texttt{models/candidates/} & The 16 generated candidates \\

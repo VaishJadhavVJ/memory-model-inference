@@ -874,3 +874,24 @@ no overfull boxes. Updated docs/report/report.pdf.
   (identical). `python3 demo.py` and `python3 demo.py --full` both exit 0 and leave git status clean.
 - docs/proposal.pdf is still not in the repo. ~/Downloads/CS554_project_proposal.pdf (Oct 23) is probably it,
   but its text could not be read here (no PDF tools), so it was not copied.
+
+## 2026-12-02 — report restructured so results are easy to find
+
+- docs/proposal.pdf committed (copied from ~/Downloads/CS554_project_proposal.pdf, the Oct 23 proposal, 2 pages).
+- main.tex, no numbers or claims changed: "Results at a glance" table at the end of Section 1 (Question, Answer,
+  clickable Section, Data file); a "Data: ... Reproduce: ..." line under every table and figure in Sections 4-7;
+  each of Sections 4-7 opens with its finding (wording from the introduction, or for Section 4 from the section
+  itself); new Section 8 "Demo and reproduction" with a verbatim demo.py excerpt (checked line by line against the
+  output); "Problems and limitations" renamed "Challenges and limitations" and split into Challenges and
+  Limitations (every item kept; the rmem item's two sentences went one to each list; one new limitation: TSO mode
+  not run); order after the results is Demo, Project scope, Challenges and limitations, Future work, Files and AI
+  use (demo.py added to the files table).
+- Every reproduce command was run in a fresh clone (phase1.py, hw_obs.py x2, combine_obs.py x2, infer.py x2,
+  predict.py, predict_ra.py, opmodel.py, report_tables.py): all exit 0 and git status stays clean.
+- A script checked that every sentence of the old main.tex is still in the new one verbatim (only the renamed
+  heading differs). Every file path in the report exists, apart from herd7's built-in aarch64.cat.
+- Compiled (latexmk -pdf): 13 pages, body 1-10, references 10-11, appendix 12-13. No overfull or underfull
+  boxes, no undefined references. Fixes made along the way: ragged-right columns in the new table (one path was
+  too wide), `-{}-full` (T1 typewriter turned `--` into a dash), \FloatBarrier before Section 10 so the scope
+  table stays in Section 9. bibtex's 4 "need author or key" warnings (the @misc entries) were already there.
+- Installed poppler (Homebrew) to render pages and read the proposal PDF.
