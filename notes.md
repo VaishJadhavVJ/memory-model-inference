@@ -843,3 +843,14 @@ no overfull boxes. Updated docs/report/report.pdf.
   from the Cortex-A76 onward" with \cite{khayet2026}. This is the paper's claim as I reported it; the paper
   is not in the repo, so it was not checked here.
 - Recompiled: 11 pages, body 1-8, no overfull boxes. Updated docs/report/report.pdf.
+
+## 2026-12-02 — demo.py (one-command walkthrough for graders)
+
+- `python3 demo.py`: 8 numbered steps (SB question, model grid, M4 observations, M4 survivors via
+  scripts/infer.py, the same for the S25, release/acquire table with matches per device, check_predictions.py,
+  operational-model summary) and a summary. Every number is read from committed files; Python 3 only; about
+  0.1 s. infer.py rewrites the two inference CSVs with identical content, so git status stays clean.
+- `python3 demo.py --full`: exits 1 with the opam install line if herd7 is missing; otherwise reruns
+  predict.py, predict_ra.py (git diff --stat on both CSVs) and opmodel.py, and says plainly if anything differs
+  from the committed files (exit 1, with the git checkout command to restore). About 4 s; all identical.
+- "Match" for release/acquire = weak outcome seen exactly when aarch64.cat allows it (as in report Section 6).
