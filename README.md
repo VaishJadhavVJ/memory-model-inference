@@ -281,6 +281,22 @@ python3 scripts/infer.py results/obs_s25.csv
 
 Details and reasons: report Section 9, [docs/report/report.pdf](docs/report/report.pdf).
 
+The proposal's "Expected final result" table ([docs/proposal.pdf](docs/proposal.pdf)), filled in by
+measurement:
+
+| Order preserved? | Arm spec | x86-TSO | M4 Arm mode | S25 | M4 TSO mode |
+|---|---|---|---|---|---|
+| W->W | no | yes | no | yes<sup>a</sup> | not run |
+| W->R | no | no | no | no | not run |
+| R->R | no | yes | no<sup>b</sup> | no | not run |
+| R->W | no | yes | yes<sup>a</sup> | yes<sup>a</sup> | not run |
+| Other-multi-copy atomic | yes | yes | not tested | not tested | not run |
+
+<sup>a</sup> Never observed. Never seeing an outcome does not prove it is impossible: 0 in N runs gives a
+95% upper bound of about 3/N on the rate per run, about 6×10⁻⁸ for the M4 and 1.5×10⁻⁷ for the S25.
+
+<sup>b</sup> Relies on IRIW and on the candidates' assumption of multi-copy atomicity.
+
 ## Challenges
 
 - diyone7 wrote wrong final conditions for the single-location tests CoWR, CoRW and CoWW; only their `exists` lines were corrected (original kept in a `Fix=` header line) and checked with `none.cat`.

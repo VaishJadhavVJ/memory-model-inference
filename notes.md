@@ -895,3 +895,20 @@ no overfull boxes. Updated docs/report/report.pdf.
   too wide), `-{}-full` (T1 typewriter turned `--` into a dash), \FloatBarrier before Section 10 so the scope
   table stays in Section 9. bibtex's 4 "need author or key" warnings (the @misc entries) were already there.
 - Installed poppler (Homebrew) to render pages and read the proposal PDF.
+
+## 2026-12-02 — proposal's expected-result table filled in; Table 7 and Table 1 additions
+
+- Filled in the proposal's "Expected final result" table (Section 5, Table 5, and README "What was planned and
+  what was done"). Every cell checked against the CSVs: best fits cand_WW0_WR0_RR0_RW1 (M4) and
+  cand_WW1_WR0_RR0_RW1 (S25); M4 2+2W 126, SB 2,255, IRIW 31,177, LB 0 of 50M; S25 SB 35, MP 6, IRIW 88,090,
+  LB/2+2W/S 0 of 20M; check_predictions.py ties SB, 2+2W, LB, IRIW to one flag each; MP is F exactly when W->W
+  and R->R are both kept. Arm spec column = aarch64.cat allows SB, MP, LB, 2+2W, IRIW (Phase 1 best 0000);
+  x86-TSO column = tso.cat equals cand_WW1_WR0_RR1_RW1. All cells as expected. S25 R->R: IRIW (88,090) was
+  also seen; IRIW removes R->R from every S25 survivor, MP removes it from the W->W-kept ones.
+- Table 7: new "Candidate space" row (32 planned, Changed, 16 with the multi-copy atomicity flag dropped, the
+  proposal's fallback; notes.md records no reason, so none given). Phase 1 notes: proposal named SC, TSO, PSO;
+  PSO not run as a separate reference model.
+- Table 1 caption: candidate names give the flags in the order W->W, W->R, R->R, R->W (1 = order kept).
+- Layout: the longer caption pushed Table 1 off page 1, so it is now \footnotesize; Table 5 and the scope table
+  are [H] (the \FloatBarrier gave the scope table a page of its own); scope table columns ragged-right.
+  13 pages (body 1-10, references 11, appendix 12-13), no overfull/underfull boxes, no undefined references.
