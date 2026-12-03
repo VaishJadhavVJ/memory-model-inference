@@ -58,10 +58,13 @@ def run(script, *args):
     return out
 
 
-def observations(obs):
+def span(obs):
     totals = [int(row["total"]) for row in obs.values()]
-    span = millions(min(totals)) if min(totals) == max(totals) else f"{millions(min(totals))} to {millions(max(totals))}"
-    print(f"   Each test ran {span} times; 'weak' counts the runs that ended in the test's weak outcome.\n")
+    lo, hi = millions(min(totals)), millions(max(totals))
+    return lo if lo == hi else f"{lo} to {hi}"
+
+
+def observations(obs):
     table(["test", "weak", "runs"],
           [[t, f"{int(r['weak']):,}", millions(int(r["total"]))] for t, r in obs.items()])
 
@@ -142,14 +145,15 @@ def main():
 
     m4, s25 = by_test(RESULTS / "obs_m4_arm.csv"), by_test(RESULTS / "obs_s25.csv")
     step("What the Apple M4 did",
-         f"The {len(m4)} tests run on the M4 with litmus7; each row counts how often the weak outcome appeared.")
+         f"Each of the {len(m4)} tests ran {span(m4)} times on the M4 (litmus7); 'weak' counts the runs "
+         "that ended in the weak outcome.")
     observations(m4)
     step("Which candidates survive on the M4",
          "A candidate is eliminated if it forbids an outcome the chip showed; survivors are ranked by "
          "mismatches (allowed outcomes the chip never showed).")
     run("infer.py", "results/obs_m4_arm.csv")
     step("The same for the Samsung S25 Ultra",
-         "The same tests run on the S25 through Termux, then the same elimination.")
+         f"The same tests ran {span(s25)} times each on the S25 (Termux), followed by the same elimination.")
     observations(s25)
     survivors("obs_s25.csv")
 
