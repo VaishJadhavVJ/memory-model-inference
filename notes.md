@@ -931,3 +931,11 @@ no overfull boxes. Updated docs/report/report.pdf.
 
 - Added the "Candidate space" row to the README plan table, same wording as report Table 8 (notes in
   parentheses, since the README table has no Notes column).
+
+## 2026-12-03 — shorter AI use statement
+
+- Report: the AI use paragraph replaced with a three-line version (Claude for planning; Claude Code wrote the
+  models, tests and scripts, ran the M4 experiments and drafted the report; the author specified each step and
+  the expected results, ran the S25 and Flat tests, and reviewed every model and script).
+- README: "AI use" section and its section link removed. The "Candidate space" plan row was already there.
+- Recompiled: 13 pages, no overfull/underfull boxes, no undefined references.

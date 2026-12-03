@@ -1,6 +1,6 @@
 # Memory Model Inference
 
-[Results](#results-at-a-glance) · [Demo](#demo-python-3-only-a-few-seconds) · [Hardware](#running-the-tests-on-hardware) · [Plan vs done](#what-was-planned-and-what-was-done) · [Challenges](#challenges) · [Layout](#repository-layout) · [AI use](#ai-use)
+[Results](#results-at-a-glance) · [Demo](#demo-python-3-only-a-few-seconds) · [Hardware](#running-the-tests-on-hardware) · [Plan vs done](#what-was-planned-and-what-was-done) · [Challenges](#challenges) · [Layout](#repository-layout)
 
 CS 554 final project by Vaishnavi Jadhav. The question: is the Apple M4 in Arm mode, and the Samsung
 S25 Ultra as a second Arm implementation, as weak as the Arm memory model allows? The answer comes from
@@ -333,12 +333,3 @@ measurement:
 | `docs/` | Check-in, operational model (`opmodel.md`), Flat comparison, RMEM screenshots, report |
 | `docs/proposal.pdf` | Project proposal |
 | `notes.md` | Lab notebook: every command, result and problem, by date |
-
-## AI use
-
-Claude was used for planning, and Claude Code, an AI coding agent, for setup and implementation: it
-installed the tools, generated the tests, wrote the models, scripts and demo, ran herd7 and the M4
-hardware runs, built the Android package, and drafted the documentation and report from the author's
-outline, checking every number against the result files. The author specified each step and the
-expected results, resolved the cases where results disagreed with expectations, ran the S25 and RMEM web
-tests, and reviewed every model and script.
