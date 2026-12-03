@@ -854,3 +854,12 @@ no overfull boxes. Updated docs/report/report.pdf.
   predict.py, predict_ra.py (git diff --stat on both CSVs) and opmodel.py, and says plainly if anything differs
   from the committed files (exit 1, with the git checkout command to restore). About 4 s; all identical.
 - "Match" for release/acquire = weak outcome seen exactly when aarch64.cat allows it (as in report Section 6).
+- README.md rewritten in demo order: question and report link, "Results at a glance" (numbers computed from
+  the results files, Data column links them), demo command with the real quick-mode output (long tables
+  trimmed with "..."; every pasted line checked verbatim against the output), --full, hardware commands
+  copied from this notebook and android/README_RUN.txt (checked line by line), planned vs done, challenges,
+  layout (now with demo.py and docs/proposal.pdf), AI use. All links resolve; no em dashes.
+- Fresh-clone test (`git clone` into /tmp, `python3 demo.py`): exit 0, output identical, git status clean.
+  In a second clone, a deliberately committed wrong cell in predictions.csv made `--full` print "DIFFERENT
+  from the committed files" and exit 1. Test clones removed afterwards.
+- docs/proposal.pdf is still not in the repo (README lists it in the layout).
