@@ -863,3 +863,14 @@ no overfull boxes. Updated docs/report/report.pdf.
   In a second clone, a deliberately committed wrong cell in predictions.csv made `--full` print "DIFFERENT
   from the committed files" and exit 1. Test clones removed afterwards.
 - docs/proposal.pdf is still not in the repo (README lists it in the layout).
+
+## 2026-12-02 — demo order, collapsed README output
+
+- demo.py steps 3 and 5 now list tests in the step 2 order (SB, MP, LB, 2+2W, S, WRC, IRIW), then LB+datas,
+  IRIW+addrs, CoRR, CoRW, CoWR, CoWW; an assert stops the demo if an observations CSV has a different set of
+  tests. infer.py's "wrote results/..." lines are left out of the demo output (infer.py unchanged).
+- README: one line of section links under the title; the demo section shows only the Summary block, with the
+  full output in a collapsed <details> block, regenerated from the new demo.py and diffed against its output
+  (identical). `python3 demo.py` and `python3 demo.py --full` both exit 0 and leave git status clean.
+- docs/proposal.pdf is still not in the repo. ~/Downloads/CS554_project_proposal.pdf (Oct 23) is probably it,
+  but its text could not be read here (no PDF tools), so it was not copied.

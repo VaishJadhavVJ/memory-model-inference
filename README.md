@@ -1,5 +1,7 @@
 # Memory Model Inference
 
+[Results](#results-at-a-glance) · [Demo](#demo-python-3-only-a-few-seconds) · [Hardware](#running-the-tests-on-hardware) · [Plan vs done](#what-was-planned-and-what-was-done) · [Challenges](#challenges) · [Layout](#repository-layout) · [AI use](#ai-use)
+
 CS 554 final project by Vaishnavi Jadhav. The question: is the Apple M4 in Arm mode, and the Samsung
 S25 Ultra as a second Arm implementation, as weak as the Arm memory model allows? The answer comes from
 black-box litmus testing and from eliminating candidate models that contradict what the hardware does.
@@ -29,8 +31,23 @@ order, and 1001 (`cand_WW1_WR0_RR0_RW1`) keeps W->W and R->W.
 python3 demo.py
 ```
 
-It reads only committed files and needs no herd7 and no hardware. Output (long tables trimmed with
-"..."):
+It reads only committed files and needs no herd7 and no hardware. It ends with this summary:
+
+```
+Summary
+   LB (needs R->W reordering): 0 in 50M runs on the M4, 0 in 20M on the S25
+   M4 best fit:  cand_WW0_WR0_RR0_RW1 (1 mismatch: IRIW+addrs)
+   S25 best fit: cand_WW1_WR0_RR0_RW1 (1 mismatch: IRIW+addrs)
+   Outcomes aarch64.cat forbids, seen on hardware: 0 on the M4, 0 on the S25
+   Release/acquire tests matching aarch64.cat: 14/14 on the M4, 14/14 on the S25
+   Prediction and Phase 1 checks: 15/15 pass
+   Operational model vs herd7: 208/208 pairs identical
+   Flat (RMEM) vs aarch64.cat: 5/5 tests agree
+   Full write-up: docs/report/report.pdf
+```
+
+<details>
+<summary>Full demo output</summary>
 
 ```
 Memory-model inference on the Apple M4 and the Samsung S25 Ultra
@@ -60,11 +77,19 @@ Memory-model inference on the Apple M4 and the Samsung S25 Ultra
    Each of the 13 tests ran 20M to 50M times on the M4 (litmus7); 'weak' counts the runs that ended in the weak outcome.
 
    test        weak    runs
+   SB          2,255   50M
+   MP          456     50M
+   LB          0       50M
    2+2W        126     50M
+   S           29      50M
+   WRC         106     30M
+   IRIW        31,177  20M
+   LB+datas    0       50M
+   IRIW+addrs  0       20M
    CoRR        0       50M
    CoRW        0       50M
-   ...
-   LB          0       50M
+   CoWR        0       50M
+   CoWW        0       30M
 
 4. Which candidates survive on the M4
    A candidate is eliminated if it forbids an outcome the chip showed; survivors are ranked by mismatches (allowed outcomes the chip never showed).
@@ -72,24 +97,30 @@ Memory-model inference on the Apple M4 and the Samsung S25 Ultra
    results/obs_m4_arm.csv: 2 of 16 candidates survive
      cand_WW0_WR0_RR0_RW1  mismatches=1  IRIW+addrs
      cand_WW0_WR0_RR0_RW0  mismatches=3  IRIW+addrs LB LB+datas
-     wrote results/obs_m4_arm_inference.csv
 
 5. The same for the Samsung S25 Ultra
    The same tests ran 20M times each on the S25 (Termux), followed by the same elimination.
 
    test        weak    runs
+   SB          35      20M
+   MP          6       20M
+   LB          0       20M
    2+2W        0       20M
+   S           0       20M
+   WRC         2,228   20M
+   IRIW        88,090  20M
+   LB+datas    0       20M
+   IRIW+addrs  0       20M
    CoRR        0       20M
    CoRW        0       20M
-   ...
-   LB          0       20M
+   CoWR        0       20M
+   CoWW        0       20M
 
    results/obs_s25.csv: 4 of 16 candidates survive
      cand_WW1_WR0_RR0_RW1  mismatches=1  IRIW+addrs
      cand_WW0_WR0_RR0_RW1  mismatches=3  2+2W IRIW+addrs S
      cand_WW1_WR0_RR0_RW0  mismatches=4  IRIW+addrs LB LB+datas S
      cand_WW0_WR0_RR0_RW0  mismatches=5  2+2W IRIW+addrs LB LB+datas S
-     wrote results/obs_s25_inference.csv
 
 6. Release/acquire
    Every store is STLR; every load is LDAR (+acq) or LDAPR (+acqpc). A test matches aarch64.cat when its weak outcome was seen exactly when aarch64.cat allows it.
@@ -98,9 +129,17 @@ Memory-model inference on the Apple M4 and the Samsung S25 Ultra
    2+2W+rel+acq    F        A   0 / 50M       0 / 20M
    2+2W+rel+acqpc  F        A   0 / 50M       0 / 20M
    IRIW+rel+acq    F        A   0 / 20M       0 / 20M
-   ...
+   IRIW+rel+acqpc  F        A   0 / 20M       0 / 20M
+   LB+rel+acq      F        F   0 / 50M       0 / 20M
+   LB+rel+acqpc    F        F   0 / 50M       0 / 20M
+   MP+rel+acq      F        F   0 / 50M       0 / 20M
+   MP+rel+acqpc    F        F   0 / 50M       0 / 20M
+   S+rel+acq       F        F   0 / 50M       0 / 20M
+   S+rel+acqpc     F        F   0 / 50M       0 / 20M
    SB+rel+acq      F        A   0 / 50M       0 / 20M
    SB+rel+acqpc    A        A   4,655 / 50M   51 / 20M
+   WRC+rel+acq     F        F   0 / 30M       0 / 20M
+   WRC+rel+acqpc   F        F   0 / 30M       0 / 20M
 
    M4: 14 of 14 tests match aarch64.cat
    S25: 14 of 14 tests match aarch64.cat
@@ -111,7 +150,16 @@ Memory-model inference on the Apple M4 and the Samsung S25 Ultra
    PASS  16 candidates
    PASS  cand_WW1_WR1_RR1_RW1 matches sc
    PASS  cand_WW1_WR0_RR1_RW1 matches tso
-   ...
+   PASS  coherence tests F for every candidate
+   PASS  no ties between candidates
+   PASS  SB is F exactly when W->R is preserved
+   PASS  2+2W is F exactly when W->W is preserved
+   PASS  LB is F exactly when R->W is preserved
+   PASS  IRIW is F exactly when R->R is preserved
+   PASS  LB+datas = LB and IRIW+addrs = IRIW for every candidate
+   PASS  Phase 1 sc: unique best cand_WW1_WR1_RR1_RW1, mismatches []
+   PASS  Phase 1 tso: unique best cand_WW1_WR0_RR1_RW1, mismatches []
+   PASS  Phase 1 aarch64: unique best cand_WW0_WR0_RR0_RW0, mismatches ['IRIW+addrs', 'LB+datas']
    PASS  Phase 1 ra: unique best cand_WW0_WR0_RR0_RW1, mismatches ['MP', 'S', 'WRC']
    PASS  Phase 1 sra: unique best cand_WW1_WR0_RR0_RW1, mismatches ['MP', 'WRC']
 
@@ -131,6 +179,8 @@ Summary
    Flat (RMEM) vs aarch64.cat: 5/5 tests agree
    Full write-up: docs/report/report.pdf
 ```
+
+</details>
 
 `python3 demo.py --full` additionally reruns the herd7 predictions and the operational model (about
 4 seconds) and reports whether the results differ from the committed files. It needs herd7
