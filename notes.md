@@ -939,3 +939,8 @@ no overfull boxes. Updated docs/report/report.pdf.
   the expected results, ran the S25 and Flat tests, and reviewed every model and script).
 - README: "AI use" section and its section link removed. The "Candidate space" plan row was already there.
 - Recompiled: 13 pages, no overfull/underfull boxes, no undefined references.
+
+## 2026-12-03 — AI use paragraph (author edit)
+
+- Author rewrote the report's AI use paragraph in first person (adds "and the repository documentation").
+- Recompiled: 13 pages, no overfull/underfull boxes, no undefined references; report.pdf updated.
