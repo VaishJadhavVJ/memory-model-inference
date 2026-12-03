@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 SHAPES = ["SB", "MP", "LB", "2+2W", "S", "WRC", "IRIW"]
+TESTS = SHAPES + ["LB+datas", "IRIW+addrs", "CoRR", "CoRW", "CoWR", "CoWW"]  # display order
 MODELS = ["sc", "tso", "aarch64", "cand_WW0_WR0_RR0_RW1", "cand_WW1_WR0_RR0_RW1"]
 STEP = [0]
 
@@ -50,11 +51,13 @@ def table(header, rows):
 
 
 def run(script, *args):
-    """Run one of the project's scripts from the repo root and indent its output."""
+    """Run one of the project's scripts from the repo root and indent its output,
+    leaving out infer.py's "wrote <file>" line."""
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / script), *args],
                          cwd=ROOT, capture_output=True, text=True)
     for line in (out.stdout + out.stderr).splitlines():
-        print("   " + line)
+        if not (script == "infer.py" and line.lstrip().startswith("wrote ")):
+            print("   " + line)
     return out
 
 
@@ -65,8 +68,9 @@ def span(obs):
 
 
 def observations(obs):
+    assert set(obs) == set(TESTS), "observations CSV has a different set of tests"
     table(["test", "weak", "runs"],
-          [[t, f"{int(r['weak']):,}", millions(int(r["total"]))] for t, r in obs.items()])
+          [[t, f"{int(obs[t]['weak']):,}", millions(int(obs[t]["total"]))] for t in TESTS])
 
 
 def survivors(obs_file):
